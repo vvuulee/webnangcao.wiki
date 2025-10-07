@@ -1,0 +1,2 @@
+Resful APi trong laravel
+ RESTful API :là một giao diện lập trình ứng dụng tuân theo các nguyên tắc của REST. Nó cho phép các ứng dụng khác (như ứng dụng di động, trang web front-end) tương tác với ứng dụng Laravel của bạn thông qua một bộ quy tắc và định dạng dữ liệu chuẩn (thường là JSON) qua giao thức HTTP.
