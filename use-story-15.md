@@ -1,0 +1,1 @@
+API controller:là nơi xử lý các yêu cầu (requests) được gửi đến API của bạn. Nó đóng vai trò trung gian, nhận yêu cầu từ client, tương tác với tầng logic và dữ liệu (Model) của ứng dụng, sau đó trả về một phản hồi (response), thường là dưới dạng dữ liệu JSON.
