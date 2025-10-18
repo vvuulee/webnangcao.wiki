@@ -10,6 +10,18 @@ code:public function create()
     {
         return view('courses.create');
     }
+public function store(Request $request)
+    {
+       $validatedData = $request->validate([
+            "title" => 'required|string|max:255',
+            'description' => 'required|string',
+            'price' => 'required|numeric|min:0',
+            'instructor' => 'nullable|string|max:255',
+        ]);
+       Course::create($validatedData);
+        return redirect()->route('courses.index')
+        ->with('success','khoa hoc da duoc tao thanh cong');
+    }
 view:
 <h1>Thêm Khóa Học Mới</h1>
 
