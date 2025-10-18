@@ -1,40 +1,114 @@
-Route:Route trong Laravel là cách bạn định nghĩa các URL cho ứng dụng của mình và xác định cách ứng dụng sẽ phản hồi khi người dùng truy cập vào các URL đó. 🗺️
+userstory 5:
+Route:định nghĩa URL và ánh xạ tới hành động xử lý (callback hoặc controller method). Laravel hỗ trợ nhiều HTTP methods như GET, POST, PUT, DELETE,... Routing giúp ứng dụng được tổ chức theo mô hình MVC rõ ràng và có cấu trúc.
 
-Hãy coi nó như một bản đồ chỉ đường. Khi có một yêu cầu (request) từ trình duyệt đến một địa chỉ web (ví dụ: yourdomain.com/about), hệ thống routing của Laravel sẽ xem bản đồ này để quyết định phải làm gì tiếp theo, chẳng hạn như hiển thị một trang cụ thể hoặc thực thi một đoạn mã logic trong Controller.
+Nội dung chính
+
+Định nghĩa route đơn giản (closure hoặc view).
+
+Truyền tham số động vào route ({id}, {slug}, ...).
+
+Gắn route với controller method.
+
+Đặt tên cho route để tiện sử dụng khi generate URL.
 code:
-Route::get('/course',[CourseController::class,'index'])->name('course.index');
+Route::get('/', function () {
+    return view('welcome');
+});
+//trang hien tat ca khoa hoc
+Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
+//hien thi form tao khoa hoc
+Route::get('/courses/create',[CourseController::class,'create'])->name('courses.create');
+//luu du lieu tu form vao database
+Route::post('/courses',[CourseController::class,'store'])->name('courses.store');
+//hienj thi thong tin chi tiet khoa hoc
+Route::get('/courses/{course}',[CourseController::class,'show'])->name('courses.show');
+//chinhr sua khoa hoc
+Route::get('/courses/{course}/edit',[CourseController::class,'edit'])->name('courses.edit');
+//cap nhat tu from chinh suar vao database
+Route::put('/courses/{course}',[CourseController::class,'update'])->name('courses.update');
+//xoa khoa khoc
+Route::delete('/courses/{course}',[CourseController::class,'destroy'])->name('courses.destroy');
 
-controller:Controller trong Laravel là một lớp (class) PHP có nhiệm vụ nhận các yêu cầu (requests) từ Route và xử lý logic cho các yêu cầu đó. 🧑‍✈️ Nó đóng vai trò trung gian, điều phối giữa Model (dữ liệu) và View (giao diện người dùng)
-code:<?php
+usserstory 6:
+controller: Controllers in Laravel Khái niệm
 
-namespace App\Http\Controllers;
+Controller là lớp trung gian xử lý request: → Gọi logic nghiệp vụ (Model hoặc Service). → Trả về View, JSON, hoặc Redirect.
 
-use Illuminate\Http\Request;
-use App\Models\Course;
+Nội dung chính
 
-class CourseController extends Controller
-{
-    public function index(){
-        $courses = Course::all();
-        return view('course.index',compact('courses'));
+Tạo controller bằng Artisan (php artisan make:controller).
+
+Multi-action controller: chứa nhiều action trong cùng một controller.
+
+Resource controller: tuân thủ chuẩn RESTful.
+Giữ controller "mỏng" (thin controller) – di chuyển logic phức tạp sang service riêng.
+
+Tích hợp với middleware, authorization, validation để tăng tính bảo mật và kiểm soát request.
+code:
+ public function index()
+    {
+        $courses = Course::latest()->paginate(9);
+        return view('courses.index',compact('courses'));
     }
-    public function create(){
-
+ public function create()
+    {
+        return view('courses.create');
     }
-    public function store(Request $request){
-
+public function store(Request $request)
+    {
+       $validatedData = $request->validate([
+            "title" => 'required|string|max:255',
+            'description' => 'required|string',
+            'price' => 'required|numeric|min:0',
+            'instructor' => 'nullable|string|max:255',
+        ]);
+       Course::create($validatedData);
+        return redirect()->route('courses.index')
+        ->with('success','khoa hoc da duoc tao thanh cong');
     }
-    public function show($id){
-
+ public function show(Course $course)
+    {
+        return view('courses.show',compact('course'));
     }
-    public function edit($id){
-
+public function edit(Course $course)
+    {
+        return view('courses.edit',compact('course'));
     }
-    public function update(Request $request, $id){
-
+public function update(Request $request, Course $course)
+    {
+        $validateData = $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'required|string',
+            'price' => 'required|numeric|min:0',
+            'instructor' => 'nullable|string|max:255',
+        ]);
+        $course -> update($validateData);
+        return redirect()->route('courses.index')
+        ->with('success','khoa hoc da duoc update');
     }
-    public  function destroy($id){
-
+public function destroy(Course $course)
+    {
+$course ->delete();
+return redirect()->route('courses.index')
+->with('success','khoa hoc da bi xoa');
     }
+    
 }
-view:View trong Laravel là thành phần chịu trách nhiệm hiển thị giao diện người dùng (UI).  Nó là tệp tin chứa mã HTML và CSS để trình bày dữ liệu mà người dùng thấy trên trình duyệt.
+
+
+view:in Laravel Khái niệm
+
+View là nơi hiển thị dữ liệu cho người dùng (thường là file Blade). Controller truyền dữ liệu từ backend sang View.
+
+Nội dung chính
+
+Sử dụng Blade Template Engine để quản lý giao diện.
+
+Tái sử dụng layout thông qua @extends và @section.
+
+Sử dụng các directive tiện lợi (@if, @foreach, @include, ...).
+
+Hiển thị biến an toàn bằng cú pháp {{ }}.
+
+
+
